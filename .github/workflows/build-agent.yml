@@ -10,20 +10,26 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install ARM64 cross-compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu musl-tools
+
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-linux-musl
 
-      - name: Build zte-agent
-        working-directory: agent
-        run: cargo build --release
+      - name: Build zte-agent (aarch64)
+        env:
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: aarch64-linux-gnu-gcc
+        run: cargo build --locked --release --target aarch64-unknown-linux-musl -p zte-agent
 
-      - name: Find built binaries
-        run: find . -path "*target*release*" -maxdepth 6 -type f
+      - name: Verify binary
+        run: file target/aarch64-unknown-linux-musl/release/zte-agent
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: zte-agent-release
-          path: |
-            **/target/release/zte-agent
-            **/target/*/release/zte-agent
+          path: target/aarch64-unknown-linux-musl/release/zte-agent
