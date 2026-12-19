@@ -1,0 +1,31 @@
+name: Build zte-screen (ARM64 musl)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ARM64 cross-linker
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu
+
+      - name: Setup Rust target
+        run: |
+          rustup target add aarch64-unknown-linux-musl
+
+      - name: Build zte-screen
+        env:
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: aarch64-linux-gnu-gcc
+        run: |
+          cargo build --locked --release --target aarch64-unknown-linux-musl -p zte-screen
+
+      - name: Upload zte-screen binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: zte-screen
+          path: target/aarch64-unknown-linux-musl/release/zte-screen
