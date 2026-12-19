@@ -1,24 +1,10 @@
-name: Build zte-agent
-
-on:
-  workflow_dispatch:
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Build zte-agent
-        working-directory: agent
-        run: cargo build --release
+- name: Find built binaries
+        run: find . -path "*target*release*" -maxdepth 6 -type f
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: zte-agent-release
-          path: agent/target/release/zte-agent
+          path: |
+            **/target/release/zte-agent
+            **/target/*/release/zte-agent
